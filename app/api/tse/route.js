@@ -1,38 +1,31 @@
-export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const uf = searchParams.get("uf") || "RJ";
-
+export async function GET(req) {
   try {
-    const response = await fetch(
-      `https://divulgacandcontas.tse.jus.br/divulga/rest/v1/candidatura/buscar?sg_uf=${uf}&ano_eleicao=2022`,
-      {
-        headers: { "User-Agent": "Mozilla/5.0" },
-        cache: "no-store",
-      }
-    );
+    const { searchParams } = new URL(req.url);
+    const uf = searchParams.get("uf") || "RJ";
+
+    const url = `https://dadosabertos.tse.jus.br/.../candidatos_${uf}.json`; // ajustar depois
+
+    const response = await fetch(url);
 
     const text = await response.text();
 
-    // 🚨 evita XML e erro do TSE
+    // 🚨 se vier XML ou erro
     if (!response.ok || text.startsWith("<")) {
-      throw new Error("TSE instável");
+      throw new Error("TSE fora do ar");
     }
 
     const data = JSON.parse(text);
 
-    return Response.json(data.candidatos || []);
-  } catch (err) {
-    console.error("ERRO API:", err);
+    return Response.json(data.slice(0, 20)); // limita resultados
+  } catch (error) {
+    console.error("ERRO API:", error);
 
-    // 🔥 nunca quebra
+    // ✅ fallback inteligente
     return Response.json([
       {
-        sq_candidato: "fallback",
         nm_urna_candidato: "Sistema temporariamente indisponível",
-        nr_candidato: "--",
         sg_partido: "--",
-        ds_cargo: "Indisponível",
-        sg_uf: uf,
+        sg_uf: "N/A",
       },
     ]);
   }
