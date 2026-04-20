@@ -4,7 +4,7 @@ import { useState } from "react";
 
 export default function Home() {
   const [estado, setEstado] = useState("RJ");
-  const [candidatos, setCandidatos] = useState([]);
+  const [candidatos, setCandidatos] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   async function buscar() {
